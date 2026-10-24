@@ -36,15 +36,15 @@ Each user sees only their own records. Passwords are stored hashed and the app u
 
 <table>
   <tr>
-    <td align="center"><img src="docs/sketches/login.png" width="200"><br>Login</td>
-    <td align="center"><img src="docs/sketches/register.png" width="200"><br>Register</td>
-    <td align="center"><img src="docs/sketches/dashboard.png" width="200"><br>Dashboard</td>
-    <td align="center"><img src="docs/sketches/add-expense.png" width="200"><br>Add Expense</td>
+    <td align="center"><img src="app/design/login.png" width="200"><br>Login</td>
+    <td align="center"><img src="app/design/register.png" width="200"><br>Register</td>
+    <td align="center"><img src="app/design/dashboard.png" width="200"><br>Dashboard</td>
+    <td align="center"><img src="app/design/add-expense.png" width="200"><br>Add Expense</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/sketches/history.png" width="200"><br>History</td>
-    <td align="center"><img src="docs/sketches/summary.png" width="200"><br>Summary</td>
-    <td align="center"><img src="docs/sketches/budget.png" width="200"><br>Budget</td>
+    <td align="center"><img src="app/design/history.png" width="200"><br>History</td>
+    <td align="center"><img src="app/design/summary.png" width="200"><br>Summary</td>
+    <td align="center"><img src="app/design/budget.png" width="200"><br>Budget</td>
     <td></td>
   </tr>
 </table>
@@ -60,9 +60,9 @@ Each user sees only their own records. Passwords are stored hashed and the app u
 
 | Folder | Contents |
 |---|---|
-| `app/` | The Flutter project |
+| `app/` | The Flutter project and the Figma screen designs (`app/design/`) |
 | `backend/` | The API, with the steps to run it |
-| `docs/` | The design document ([Design_Document.pdf](docs/Design_Document.pdf)), the ERD and the screen sketches |
+| `docs/` | The design document ([Design_Document.pdf](docs/Design_Document.pdf)) and the ERD |
 
 ## Project status
 
