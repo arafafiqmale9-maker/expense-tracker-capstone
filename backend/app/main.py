@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import auth
+from app.routers import auth, accounts
 
 app = FastAPI(
     title="Mobile Money Expense Tracker API",
@@ -8,8 +8,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Authentication routes
+# Authentication endpoints
 app.include_router(auth.router)
+
+# Accounts endpoints
+app.include_router(accounts.router)
 
 
 @app.get("/")
@@ -22,6 +25,4 @@ def home():
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
