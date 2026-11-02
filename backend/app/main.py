@@ -1,6 +1,7 @@
+
 from fastapi import FastAPI
 
-from app.routers import auth, accounts
+from app.routers import auth, accounts, categories
 
 app = FastAPI(
     title="Mobile Money Expense Tracker API",
@@ -13,6 +14,9 @@ app.include_router(auth.router)
 
 # Accounts endpoints
 app.include_router(accounts.router)
+
+# Categories endpoints
+app.include_router(categories.router)
 
 
 @app.get("/")
