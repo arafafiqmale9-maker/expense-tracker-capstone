@@ -7,13 +7,17 @@ from app.routers import (
     categories,
     expenses,
     budgets,
-    summary
+    summary,
+    reports
 )
 
 
 app = FastAPI(
     title="Mobile Money Expense Tracker API",
-    description="Backend API for managing personal expenses, monthly budgets and spending summaries in UGX.",
+    description=(
+        "Backend API for managing personal expenses, "
+        "monthly budgets, spending summaries and category reports in UGX."
+    ),
     version="1.0.0"
 )
 
@@ -25,6 +29,7 @@ app.include_router(categories.router)
 app.include_router(expenses.router)
 app.include_router(budgets.router)
 app.include_router(summary.router)
+app.include_router(reports.router)
 
 
 @app.get("/")

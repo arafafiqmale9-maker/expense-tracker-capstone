@@ -117,3 +117,20 @@ class MonthlySummaryResponse(BaseModel):
     total_spent: Decimal
     remaining: Decimal
     percentage_used: Decimal | None
+
+
+# ==========================================
+# CATEGORY SPENDING REPORT SCHEMAS
+# ==========================================
+
+class CategorySpendingItem(BaseModel):
+    category_id: int
+    category_name: str
+    total_spent: Decimal
+    percentage: Decimal
+
+
+class CategorySpendingReportResponse(BaseModel):
+    month: str
+    total_spent: Decimal
+    categories: list[CategorySpendingItem]
