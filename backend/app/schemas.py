@@ -55,16 +55,13 @@ class ExpenseCreate(BaseModel):
 class ExpenseUpdate(BaseModel):
     account_id: int | None = None
     category_id: int | None = None
-
     amount: Decimal | None = Field(
         default=None,
         gt=0,
         max_digits=12,
         decimal_places=2
     )
-
     expense_date: date | None = None
-
     description: str | None = Field(
         default=None,
         max_length=255
@@ -78,5 +75,42 @@ class ExpenseResponse(BaseModel):
     amount: Decimal
     expense_date: date
     description: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ==========================================
+# MONTHLY BUDGET SCHEMAS
+# ==========================================
+
+class BudgetCreate(BaseModel):
+    month: str = Field(
+        pattern=r"^\d{4}-(0[1-9]|1[0-2])$"
+    )
+    amount: Decimal = Field(
+        gt=0,
+        max_digits=12,
+        decimal_places=2
+    )
+
+
+class BudgetUpdate(BaseModel):
+    month: str | None = Field(
+        default=None,
+        pattern=r"^\d{4}-(0[1-9]|1[0-2])$"
+    )
+    amount: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=12,
+        decimal_places=2
+    )
+
+
+class BudgetResponse(BaseModel):
+    id: int
+    user_id: int
+    month: str
+    amount: Decimal
 
     model_config = ConfigDict(from_attributes=True)
