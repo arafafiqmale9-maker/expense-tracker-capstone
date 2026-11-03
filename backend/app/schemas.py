@@ -40,16 +40,9 @@ class TokenResponse(BaseModel):
 class ExpenseCreate(BaseModel):
     account_id: int
     category_id: int
-    amount: Decimal = Field(
-        gt=0,
-        max_digits=12,
-        decimal_places=2
-    )
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     expense_date: date
-    description: str | None = Field(
-        default=None,
-        max_length=255
-    )
+    description: str | None = Field(default=None, max_length=255)
 
 
 class ExpenseUpdate(BaseModel):
@@ -62,10 +55,7 @@ class ExpenseUpdate(BaseModel):
         decimal_places=2
     )
     expense_date: date | None = None
-    description: str | None = Field(
-        default=None,
-        max_length=255
-    )
+    description: str | None = Field(default=None, max_length=255)
 
 
 class ExpenseResponse(BaseModel):
@@ -114,3 +104,16 @@ class BudgetResponse(BaseModel):
     amount: Decimal
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ==========================================
+# MONTHLY SPENDING SUMMARY SCHEMA
+# ==========================================
+
+class MonthlySummaryResponse(BaseModel):
+    month: str
+    budget_set: bool
+    budget_amount: Decimal
+    total_spent: Decimal
+    remaining: Decimal
+    percentage_used: Decimal | None
