@@ -1,10 +1,18 @@
+
+from datetime import date
+from decimal import Decimal
+
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
+
+# ==========================================
+# USER AUTHENTICATION SCHEMAS
+# ==========================================
 
 class UserRegister(BaseModel):
     full_name: str = Field(min_length=2, max_length=100)
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=6, max_length=128)
 
 
 class UserLogin(BaseModel):
@@ -23,3 +31,52 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# ==========================================
+# EXPENSE SCHEMAS
+# ==========================================
+
+class ExpenseCreate(BaseModel):
+    account_id: int
+    category_id: int
+    amount: Decimal = Field(
+        gt=0,
+        max_digits=12,
+        decimal_places=2
+    )
+    expense_date: date
+    description: str | None = Field(
+        default=None,
+        max_length=255
+    )
+
+
+class ExpenseUpdate(BaseModel):
+    account_id: int | None = None
+    category_id: int | None = None
+
+    amount: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=12,
+        decimal_places=2
+    )
+
+    expense_date: date | None = None
+
+    description: str | None = Field(
+        default=None,
+        max_length=255
+    )
+
+
+class ExpenseResponse(BaseModel):
+    id: int
+    account_id: int
+    category_id: int
+    amount: Decimal
+    expense_date: date
+    description: str | None
+
+    model_config = ConfigDict(from_attributes=True)
