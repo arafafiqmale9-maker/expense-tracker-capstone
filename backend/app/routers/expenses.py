@@ -1,5 +1,14 @@
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from datetime import date
+from typing import Optional
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Response,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -101,7 +110,7 @@ def create_expense(
 
 
 # ==========================================
-# GET ALL USER EXPENSES
+# GET EXPENSE HISTORY WITH FILTERS
 # GET /expenses/
 # ==========================================
 
@@ -110,18 +119,86 @@ def create_expense(
     response_model=list[ExpenseResponse]
 )
 def get_my_expenses(
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
+    category_id: Optional[int] = None,
+    account_id: Optional[int] = None,
+    search: Optional[str] = None,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user_id)
 ):
-    return (
+    # Validate date range
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(
+            status_code=400,
+            detail="date_from cannot be later than date_to"
+        )
+
+    # Verify requested account belongs to this user
+    if account_id is not None:
+        verify_account_ownership(
+            db, account_id, user_id
+        )
+
+    # Verify requested category exists
+    if category_id is not None:
+        verify_category(
+            db, category_id
+        )
+
+    # Start with expenses belonging to the logged-in user
+    query = (
         db.query(Expense)
-        .join(Account, Expense.account_id == Account.id)
-        .filter(Account.user_id == user_id)
-        .order_by(
+        .join(
+            Account,
+            Expense.account_id == Account.id
+        )
+        .filter(
+            Account.user_id == user_id
+        )
+    )
+
+    # Filter by starting date
+    if date_from is not None:
+        query = query.filter(
+            Expense.expense_date >= date_from
+        )
+
+    # Filter by ending date
+    if date_to is not None:
+        query = query.filter(
+            Expense.expense_date <= date_to
+        )
+
+    # Filter by category
+    if category_id is not None:
+        query = query.filter(
+            Expense.category_id == category_id
+        )
+
+    # Filter by mobile money account
+    if account_id is not None:
+        query = query.filter(
+            Expense.account_id == account_id
+        )
+
+    # Search expense descriptions
+    if search is not None:
+        search_text = search.strip()
+
+        if search_text:
+            query = query.filter(
+                Expense.description.ilike(
+                    f"%{search_text}%"
+                )
+            )
+
+    # Return newest expenses first
+    return (
+        query.order_by(
             Expense.expense_date.desc(),
             Expense.id.desc()
-        )
-        .all()
+        ).all()
     )
 
 
