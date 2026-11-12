@@ -20,6 +20,23 @@ class UserLogin(BaseModel):
     password: str
 
 
+class UserProfileUpdate(BaseModel):
+    full_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100
+    )
+    email: EmailStr | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(
+        min_length=6,
+        max_length=128
+    )
+
+
 class UserResponse(BaseModel):
     id: int
     full_name: str
@@ -40,9 +57,16 @@ class TokenResponse(BaseModel):
 class ExpenseCreate(BaseModel):
     account_id: int
     category_id: int
-    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    amount: Decimal = Field(
+        gt=0,
+        max_digits=12,
+        decimal_places=2
+    )
     expense_date: date
-    description: str | None = Field(default=None, max_length=255)
+    description: str | None = Field(
+        default=None,
+        max_length=255
+    )
 
 
 class ExpenseUpdate(BaseModel):
@@ -55,7 +79,10 @@ class ExpenseUpdate(BaseModel):
         decimal_places=2
     )
     expense_date: date | None = None
-    description: str | None = Field(default=None, max_length=255)
+    description: str | None = Field(
+        default=None,
+        max_length=255
+    )
 
 
 class ExpenseResponse(BaseModel):
