@@ -20,6 +20,10 @@ class UserLogin(BaseModel):
     password: str
 
 
+# ==========================================
+# USER PROFILE SCHEMAS
+# ==========================================
+
 class UserProfileUpdate(BaseModel):
     full_name: str | None = Field(
         default=None,
@@ -29,6 +33,10 @@ class UserProfileUpdate(BaseModel):
     email: EmailStr | None = None
 
 
+# ==========================================
+# PASSWORD MANAGEMENT SCHEMAS
+# ==========================================
+
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str = Field(
@@ -36,6 +44,25 @@ class ChangePasswordRequest(BaseModel):
         max_length=128
     )
 
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    reset_token: str = Field(
+        min_length=6,
+        max_length=6
+    )
+    new_password: str = Field(
+        min_length=6,
+        max_length=128
+    )
+
+
+# ==========================================
+# USER RESPONSE SCHEMAS
+# ==========================================
 
 class UserResponse(BaseModel):
     id: int

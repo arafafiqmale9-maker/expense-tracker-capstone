@@ -1,4 +1,8 @@
 
+import secrets
+import hashlib
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -10,7 +14,9 @@ from app.schemas import (
     UserResponse,
     TokenResponse,
     UserProfileUpdate,
-    ChangePasswordRequest
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest
 )
 from app.security import (
     hash_password,
@@ -24,6 +30,21 @@ router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
 )
+
+
+# ==========================================
+# LOCAL PASSWORD RESET STORAGE
+# ==========================================
+
+# Local demonstration only.
+# Codes are lost when the backend restarts.
+# Only hashed codes are stored in memory.
+
+password_reset_codes = {}
+
+
+def hash_reset_code(code: str) -> str:
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
 
 
 # ==========================================
@@ -59,9 +80,7 @@ def register_user(
         db.add(new_user)
         db.flush()
 
-        default_accounts = ["MTN MoMo", "Airtel Money", "Cash"]
-
-        for account_name in default_accounts:
+        for account_name in ["MTN MoMo", "Airtel Money", "Cash"]:
             db.add(
                 Account(
                     user_id=new_user.id,
@@ -71,7 +90,6 @@ def register_user(
 
         db.commit()
         db.refresh(new_user)
-
         return new_user
 
     except Exception:
@@ -245,16 +263,120 @@ def change_password(
         user.password_hash = hash_password(
             password_data.new_password
         )
-
         db.commit()
 
-        return {
-            "message": "Password changed successfully"
-        }
+        return {"message": "Password changed successfully"}
 
     except Exception:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Password change failed. Please try again."
+        )
+
+
+# ==========================================
+# FORGOT PASSWORD
+# ==========================================
+
+@router.post("/forgot-password")
+def forgot_password(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(
+        User.email == request.email
+    ).first()
+
+    # Always return the same public response.
+    if user:
+        reset_code = f"{secrets.randbelow(1000000):06d}"
+
+        password_reset_codes[user.id] = {
+            "code_hash": hash_reset_code(reset_code),
+            "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+        }
+
+        # Local demonstration only.
+        # Never include this code in the API response.
+        print(
+            f"\nPASSWORD RESET CODE for user ID {user.id}: "
+            f"{reset_code}\n",
+            flush=True
+        )
+
+    return {
+        "message": (
+            "If an account exists with that email, "
+            "password reset instructions have been generated."
+        )
+    }
+
+
+# ==========================================
+# RESET PASSWORD
+# ==========================================
+
+@router.post("/reset-password")
+def reset_password(
+    request: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    supplied_code_hash = hash_reset_code(request.reset_token)
+    current_time = datetime.now(timezone.utc)
+
+    matching_user_id = None
+
+    for user_id, reset_data in list(password_reset_codes.items()):
+        if secrets.compare_digest(
+            supplied_code_hash,
+            reset_data["code_hash"]
+        ):
+            matching_user_id = user_id
+            break
+
+    if matching_user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset code"
+        )
+
+    reset_data = password_reset_codes[matching_user_id]
+
+    if current_time >= reset_data["expires_at"]:
+        password_reset_codes.pop(matching_user_id, None)
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset code"
+        )
+
+    user = db.query(User).filter(
+        User.id == matching_user_id
+    ).first()
+
+    if not user:
+        password_reset_codes.pop(matching_user_id, None)
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset code"
+        )
+
+    try:
+        user.password_hash = hash_password(request.new_password)
+        db.commit()
+
+        # Delete the code after successful use.
+        password_reset_codes.pop(matching_user_id, None)
+
+        return {
+            "message": "Password reset successfully"
+        }
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Password reset failed. Please try again."
         )
