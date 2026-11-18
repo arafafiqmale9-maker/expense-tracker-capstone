@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import 'dashboard_screen.dart';
+import 'register_screen.dart';
+import '../widgets/spendwise_wave_background.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -10,14 +14,16 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // Manages validation for the whole form
   final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
 
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  static const Color green = Color(0xFF1B5E20);
+  static const Color background = Color(0xFFF7F9F6);
+
   bool _isLoading = false;
+  bool _showPassword = false;
 
-  // Release the controllers when the screen is closed
   @override
   void dispose() {
     _emailController.dispose();
@@ -26,155 +32,345 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-    // Stop here if any field is empty or invalid
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
-    // TODO: replace this delay with the real API call
-    // (a login method in services/auth_service.dart that returns the token)
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      await AuthService.instance.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
 
-    // The user may have left the screen while we were waiting
-    if (!mounted) return;
-    setState(() => _isLoading = false);
+      if (!mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const DashboardScreen()),
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const DashboardScreen()),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  InputDecoration _fieldDecoration(
+    String hint,
+    IconData icon, {
+    Widget? suffix,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Color(0xFF647168), fontSize: 15),
+      prefixIcon: Icon(icon, color: green, size: 22),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(vertical: 19, horizontal: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: const BorderSide(color: Color(0xFFDCE5DA)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: const BorderSide(color: Color(0xFFDCE5DA)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: const BorderSide(color: green, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: const BorderSide(color: Colors.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: const BorderSide(color: Colors.red, width: 2),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: Form(
-            key: _formKey,
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(
-                    Icons.account_balance_wallet,
-                    size: 80,
-                    color: Color(0xFF2E7D32),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'EXPENSE TRACKER',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+      backgroundColor: background,
+      body: Stack(
+        children: [
+          // Premium layered green waves.
+          const Positioned.fill(child: SpendWiseWaveBackground()),
 
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: const Icon(Icons.email_outlined),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (email.isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!email.contains('@')) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 25,
+                    vertical: 24,
                   ),
-                  const SizedBox(height: 20),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 20),
 
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) {
-                      if (!_isLoading) _handleLogin();
-                    },
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    // Login only checks that something was typed.
-                    // The minimum length belongs on the Register screen.
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 40),
-
-                  SizedBox(
-                    height: 55,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _handleLogin,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2E7D32),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        // SpendWise logo.
+                        Image.asset(
+                          'assets/logo.png',
+                          height: 125,
+                          errorBuilder: (_, __, ___) {
+                            return const Icon(
+                              Icons.account_balance_wallet,
+                              size: 100,
+                              color: green,
+                            );
+                          },
                         ),
-                        elevation: 3,
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
+
+                        const SizedBox(height: 12),
+
+                        const Text(
+                          'SpendWise',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w800,
+                            color: green,
+                            letterSpacing: -1,
+                          ),
+                        ),
+
+                        const SizedBox(height: 5),
+
+                        const Text(
+                          'Mobile Money Expense Tracker',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF58645D),
+                          ),
+                        ),
+
+                        const SizedBox(height: 48),
+
+                        const Text(
+                          'Welcome Back 👋',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF17291B),
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        const Text(
+                          'Sign in to continue tracking your expenses',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF68756B),
+                          ),
+                        ),
+
+                        const SizedBox(height: 30),
+
+                        // Email field.
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          decoration: _fieldDecoration(
+                            'Email address',
+                            Icons.mail_outline_rounded,
+                          ),
+                          validator: (value) {
+                            final email = value?.trim() ?? '';
+
+                            if (email.isEmpty) {
+                              return 'Please enter your email';
+                            }
+
+                            final emailPattern = RegExp(
+                              r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                            );
+
+                            if (!emailPattern.hasMatch(email)) {
+                              return 'Please enter a valid email';
+                            }
+
+                            return null;
+                          },
+                        ),
+
+                        const SizedBox(height: 17),
+
+                        // Password field.
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: !_showPassword,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) {
+                            if (!_isLoading) {
+                              _handleLogin();
+                            }
+                          },
+                          decoration: _fieldDecoration(
+                            'Password',
+                            Icons.lock_outline_rounded,
+                            suffix: IconButton(
+                              icon: Icon(
+                                _showPassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: green,
                               ),
-                            )
-                          : const Text(
-                              'LOG IN',
+                              onPressed: () {
+                                setState(() {
+                                  _showPassword = !_showPassword;
+                                });
+                              },
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter your password';
+                            }
+
+                            return null;
+                          },
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Forgot password.
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const ForgotPasswordScreen(),
+                                ),
+                              );
+                            },
+
+                            child: const Text(
+                              'Forgot password?',
+                              style: TextStyle(
+                                color: green,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 27),
+
+                        // Login button.
+                        SizedBox(
+                          height: 58,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _handleLogin,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: green,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: green.withValues(
+                                alpha: 0.65,
+                              ),
+                              elevation: 4,
+                              shadowColor: green.withValues(alpha: 0.3),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(17),
+                              ),
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(
+                                    height: 24,
+                                    width: 24,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        'Login',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      SizedBox(width: 12),
+                                      Icon(Icons.arrow_forward_rounded),
+                                    ],
+                                  ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 30),
+
+                        // Account registration prompt.
+                        const Text(
+                          "Don't have an account?",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF58645D)),
+                        ),
+
+                        const SizedBox(height: 15),
+
+                        // Create Account button.
+                        SizedBox(
+                          height: 55,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const RegisterScreen(),
+                                ),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: green,
+                              side: const BorderSide(color: green, width: 1.5),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(17),
+                              ),
+                            ),
+                            child: const Text(
+                              'Create Account',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
                               ),
                             ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 35),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  TextButton(
-                    // TODO: open the Register screen once it is built
-                    onPressed: () {},
-                    child: const Text(
-                      "Don't have an account? Register",
-                      style: TextStyle(color: Colors.black54),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
