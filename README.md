@@ -1,79 +1,233 @@
-# Mobile Money Expense Tracker
+# SpendWise — Mobile Money Expense Tracker
 
-Mobile App Development Capstone, 2026
+**Mobile App Development Capstone | 2026**
 
-A Flutter mobile app with its own backend and database that helps students track their spending in UGX.
+SpendWise is a Flutter-based expense tracking application designed to help university students in Uganda manage their daily spending in Ugandan Shillings (UGX).
 
-## Team
+The system combines a Flutter mobile application, a FastAPI REST backend, and a relational database to provide expense tracking, monthly budgeting, spending summaries, and secure user accounts.
 
-| Name | Role |
-|---|---|
-| Male Arafat | Flutter lead |
-| Juuko Ryan | Backend lead |
-| Sumaya Nabirye | Analyst and integration lead |
+## Project Team
 
-## The idea
+| Name           | Responsibility               |
+| -------------- | ---------------------------- |
+| Male Arafat    | Flutter Lead                 |
+| Juuko Ryan     | Backend Lead                 |
+| Sumaya Nabirye | Analyst and Integration Lead |
 
-Mobile Money Expense Tracker lets a student record every expense with an amount, a category, an account (MTN MoMo, Airtel Money or Cash), a date and a short description. The student can set a monthly budget, see how much has been spent and how much remains, and see how spending is shared between categories.
+## Problem Statement
 
-## The problem we solve
+University students frequently spend money on food, transport, airtime, internet data, accommodation, and other daily needs using MTN Mobile Money, Airtel Money, and cash.
 
-Students pay for food, transport, airtime, data and accommodation through many small mobile money payments. A mobile money statement lists the payments but not their purpose, and it gives no budget and no warning. Many students cannot say where their money went and run out of money before the month ends. Our app groups every expense by category and account and shows what is left of the monthly budget.
+Although mobile money transaction records show payments, they do not automatically categorize expenses or help students monitor their monthly budgets.
 
-## Features (seven screens)
+SpendWise addresses this problem by allowing students to record expenses, organize spending by category and payment account, and monitor their financial activity.
 
-1. Login
-2. Register
-3. Dashboard: total spent, budget remaining and recent expenses
-4. Add Expense: amount, category, date, account and description
-5. History: search, edit and delete expenses
-6. Summary: spending by category
-7. Budget: set a monthly budget and see the progress
+## Implemented Features
 
-Each user sees only their own records. Passwords are stored hashed and the app uses a token for every request.
+### Authentication and User Accounts
 
-## Screenshots (Figma designs)
+- User registration and login
+- Token-based authentication
+- Password recovery and password change
+- User profile viewing and editing
+- Secure logout
+- User-specific data access
 
-<table>
-  <tr>
-    <td align="center"><img src="app/design/login.png" width="200"><br>Login</td>
-    <td align="center"><img src="app/design/register.png" width="200"><br>Register</td>
-    <td align="center"><img src="app/design/dashboard.png" width="200"><br>Dashboard</td>
-    <td align="center"><img src="app/design/add-expense.png" width="200"><br>Add Expense</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="app/design/history.png" width="200"><br>History</td>
-    <td align="center"><img src="app/design/summary.png" width="200"><br>Summary</td>
-    <td align="center"><img src="app/design/budget.png" width="200"><br>Budget</td>
-    <td></td>
-  </tr>
-</table>
+### Expense Management
 
-## Technology
+- Add expenses with an amount, category, account, date, and description
+- View expense history
+- Search and review recorded expenses
+- Edit and delete expenses
+- Support for MTN MoMo, Airtel Money, and Cash accounts
 
-- **Mobile app:** Flutter (Dart)
-- **Backend:** REST API that returns JSON over HTTP (FastAPI)
-- **Database:** relational database (MySQL) with five tables: users, accounts, categories, expenses and budgets
-- **Security:** hashed passwords and token authentication
+### Budget Management
 
-## Repository structure
+- Set monthly budgets in UGX
+- Select a budget month and year
+- Update and delete existing budgets
+- View spending progress and remaining budget
 
-| Folder | Contents |
-|---|---|
-| `app/` | The Flutter project and the Figma screen designs (`app/design/`) |
-| `backend/` | The API, with the steps to run it |
-| `docs/` | The design document ([Design_Document.pdf](docs/Design_Document.pdf)) and the ERD |
+### Dashboard and Reports
 
-## Project status
+- Dashboard showing spending information
+- Recent expense records
+- Spending summaries by category
+- Reports and financial insights
+- Notifications screen
 
-- [x] Group formed and repository created
-- [x] Design document submitted (24 October)
-- [x] Screens designed in Figma
-- [ ] Backend running (due 8 November)
-- [ ] App connected to the backend (due 15 November)
-- [ ] Final code submitted (20 November)
-- [ ] Demo (23 November)
+## Implemented Application Screenshots
 
-## How to run
+The following screenshots show the developed SpendWise application.
 
-Run instructions will be added to `backend/README.md` and `app/README.md` as the project is built.
+| Login | Registration | Dashboard |
+| ----- | ------------ | --------- |
+|       |              |           |
+
+| Add Expense | History | Budget |
+| ----------- | ------- | ------ |
+|             |         |        |
+
+| Notifications | Profile | Password Recovery |
+| ------------- | ------- | ----------------- |
+|               |         |                   |
+
+Additional implemented functionality includes password changes, profile editing, and expense reporting.
+
+## Original UI Designs (Figma)
+
+The project began with seven planned application screens. These designs are retained to demonstrate the system's original user interface planning.
+
+| Screen       | Original Design                           |
+| ------------ | ----------------------------------------- |
+| Login        | [View Design](app/design/login.png)       |
+| Registration | [View Design](app/design/register.png)    |
+| Dashboard    | [View Design](app/design/dashboard.png)   |
+| Add Expense  | [View Design](app/design/add-expense.png) |
+| History      | [View Design](app/design/history.png)     |
+| Summary      | [View Design](app/design/summary.png)     |
+| Budget       | [View Design](app/design/budget.png)      |
+
+The implemented application extends the original design with additional functionality and an updated visual interface.
+
+## Technology Stack
+
+| Component          | Technology                                                   |
+| ------------------ | ------------------------------------------------------------ |
+| Mobile Application | Flutter and Dart                                             |
+| Backend            | Python and FastAPI                                           |
+| Database           | MySQL-compatible relational database (MariaDB)               |
+| API Communication  | REST API using JSON over HTTP                                |
+| Authentication     | Token-based authentication (JWT)                             |
+| Password Storage   | Password hashing                                             |
+| Development Tools  | Visual Studio Code, Flutter SDK, Android SDK, Git and GitHub |
+
+## System Architecture
+
+SpendWise uses a client-server architecture.
+
+```text
+Flutter Mobile Application
+          |
+          | HTTP / JSON
+          |
+     FastAPI Backend
+          |
+          | Database Queries
+          |
+     MariaDB Database
+```
+
+The Flutter application handles user interaction and communicates with the backend through REST API requests. The backend handles authentication, business logic, and database operations.
+
+## Database Design
+
+The original system design defines five main database entities:
+
+1. **Users** — registered user information and authentication details.
+2. **Accounts** — payment accounts associated with users.
+3. **Categories** — expense categories.
+4. **Expenses** — recorded spending transactions.
+5. **Budgets** — monthly spending limits.
+
+The database design and entity relationships are documented in the system design document.
+
+## Repository Structure
+
+```text
+expense-tracker-capstone/
+├── README.md
+├── app/
+│   ├── android/
+│   ├── assets/
+│   ├── design/
+│   ├── screenshots/
+│   ├── lib/
+│   │   ├── models/
+│   │   ├── screens/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── widgets/
+│   ├── pubspec.yaml
+│   └── README.md
+├── backend/
+└── docs/
+```
+
+## Running the Flutter Application
+
+### Prerequisites
+
+- Flutter SDK
+- Dart SDK (included with Flutter)
+- Android SDK
+- Visual Studio Code or Android Studio
+- Android device or emulator
+- Running SpendWise backend
+
+### Steps
+
+Clone the repository:
+
+```bash
+git clone https://github.com/arafafiqmale9-maker/expense-tracker-capstone.git
+```
+
+Open the Flutter application directory:
+
+```bash
+cd expense-tracker-capstone/app
+```
+
+Install dependencies:
+
+```bash
+flutter pub get
+```
+
+Check available devices:
+
+```bash
+flutter devices
+```
+
+Run the application:
+
+```bash
+flutter run
+```
+
+**Backend connection:** The Flutter application must be configured to reach the running FastAPI server. When testing on a physical Android device, use a backend address accessible from that device rather than `localhost` on the phone.
+
+## Backend and API
+
+The backend is developed using FastAPI and provides REST endpoints for authentication, expense management, accounts, categories, budgets, and spending summaries.
+
+FastAPI also provides interactive API documentation through its Swagger interface at `/docs` when the backend server is running.
+
+Refer to the backend documentation for the required environment configuration, database setup, and server startup procedure.
+
+## Project Documentation
+
+The project documentation includes:
+
+- Problem statement and user requirements
+- Functional and non-functional requirements
+- User stories
+- Entity Relationship Diagram (ERD)
+- Data dictionary
+- API endpoint specifications
+- Original Figma screen designs
+- Implemented application screenshots
+
+[View the System Analysis and Design Document](docs/Design_Document.pdf)
+
+
+## Project Status
+
+The SpendWise Flutter application has been developed and tested with its backend, including authentication, expense management, budgeting, and spending summaries.
+
+Final repository integration, documentation updates, and demonstration preparation are ongoing.
+
+
+**SpendWise — Track your spending. Manage your money.**
