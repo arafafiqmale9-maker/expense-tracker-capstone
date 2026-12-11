@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import (
     auth,
@@ -12,7 +13,6 @@ from app.routers import (
     notifications
 )
 
-
 app = FastAPI(
     title="Mobile Money Expense Tracker API",
     description=(
@@ -24,6 +24,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# ==========================================
+# CORS CONFIGURATION FOR FLUTTER WEB
+# ==========================================
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # ==========================================
 # REGISTER API ROUTERS
@@ -37,7 +47,6 @@ app.include_router(budgets.router)
 app.include_router(summary.router)
 app.include_router(reports.router)
 app.include_router(notifications.router)
-
 
 # ==========================================
 # HOME ENDPOINT
